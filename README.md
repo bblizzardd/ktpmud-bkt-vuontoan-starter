@@ -1,156 +1,151 @@
-> **Đây là bản sao đóng băng (starter) dùng cho Bài kiểm tra Hackathon (BKT-2 /
-> Track B) môn Kỹ thuật Phần mềm Ứng dụng (KTPMUD) — KHÔNG phải ứng dụng thật
-> đang vận hành, không kết nối tới dữ liệu/CSDL production thật.** Toàn bộ tên
-> người và ảnh thật trong bản gốc đã được thay bằng dữ liệu hư cấu trước khi
-> công khai repo này. Sinh viên làm việc trên fork của repo NÀY, nộp bài qua
-> `ktpmud-project` theo đúng hướng dẫn `nop_bai.md` của KTPMUD — không PR vào
-> ứng dụng Vườn Toán thật.
+<div align="center">
+  <img src="public/assets/img/ong-vang-hoang-mai.png" width="108" alt="Ong vàng Hoàng Mai">
+  <h1>Vườn Toán Lớp 3</h1>
+  <p>Trường Tiểu học Hoàng Mai · KTPMUD · BKT-2 · Track B · Nhóm 01</p>
+  <p>
+    <a href="#chạy-nhanh">Chạy nhanh</a> ·
+    <a href="#bài-tập-ước-lượng">Bài tập ước lượng</a> ·
+    <a href="#cách-tính-điểm">Cách tính điểm</a> ·
+    <a href="#kiểm-thử">Kiểm thử</a> ·
+    <a href="#tài-liệu">Tài liệu</a>
+  </p>
+</div>
 
----
+**39 × 6 gần bằng bao nhiêu?** Nếu làm tròn 39 thành 40, em có thể nhẩm ngay 40 × 6 = 240. Sau đó, em tính được kết quả chính xác là 234. Hai con số gần nhau đến mức nào?
 
-# 🌱 Vườn Toán Lớp 3 — Trường Tiểu học Hoàng Mai
+Đó là cách học sinh luyện **ước lượng trước khi tính đúng** trong Track B. Sau khi nộp bài, các em biết mình đã ước lượng sát đến đâu và tính đúng hay sai ở từng câu.
 
-Web học Toán lớp 3 gồm giao diện học sinh (bài học, luyện tập, kiểm tra, trò chơi, bảng xếp hạng)
-và khu vực giáo viên (theo dõi lớp, cấp tài khoản). Đợt 1 đã nối **backend thật**:
-đăng nhập/đăng xuất, chấm điểm trên server, lưu điểm & tiến độ vào cơ sở dữ liệu SQLite.
+> [!NOTE]
+> Đây là bản thực hành phát triển từ bản sao đóng băng của Vườn Toán cho Hackathon môn Kỹ thuật Phần mềm Ứng dụng. Dự án dùng dữ liệu giả lập, đã thay tên và ảnh thật, không kết nối với cơ sở dữ liệu đang vận hành. Sinh viên làm trên bản fork của nhóm và nộp qua `ktpmud-project` theo `nop_bai.md`. Không gửi pull request vào ứng dụng Vườn Toán thật.
 
-## Phần mở rộng Track B
+## Chạy nhanh
 
-Thêm dạng bài **“Ước lượng trước khi tính đúng”** vào luồng luyện tập, gồm 12 câu: 6 câu nhân và 6 câu chia hết, với số nhiều chữ số nhân hoặc chia cho số một chữ số. Mỗi câu: nhập và khóa ước lượng → tính chính xác → bấm **Câu tiếp theo** để lưu trên server, giúp tải lại không mất các câu đã lưu. Cuối bộ, học sinh xem lại và nộp bài để nhận điểm, phản hồi riêng cho ước lượng và kết quả tính.
-
-Chi tiết: [Yêu cầu](REQUIREMENTS.md), [Thiết kế](DECISIONS.md), [Kế hoạch kiểm thử](TEST_PLAN.md).
-
-V1 đã có code và test; hướng dẫn chạy tại Mục 8, bằng chứng và giới hạn kiểm chứng tại [TEST_REPORT.md](TEST_REPORT.md).
-
-## 1. Cách chạy
-
-Yêu cầu: máy có **Node.js 18+**.
+Dự án yêu cầu Node.js từ phiên bản 18. Để dùng cùng phiên bản với GitHub Actions, hãy chọn **Node.js 22**. Chạy hai lệnh sau trong thư mục gốc của dự án.
 
 ```bash
-npm install     # chỉ cần chạy 1 lần đầu
-npm start       # mở http://localhost:3000
-```
-
-Lần chạy đầu, server tự tạo `data/vuon-toan.db` và nạp dữ liệu mẫu từ `data/seed.json`.
-
-### Tài khoản mẫu
-
-| Vai trò | Tên đăng nhập | Mật khẩu | Ghi chú |
-|---|---|---|---|
-| Học sinh | `hocsinh01` … `hocsinh99` | `123456` | 99 tài khoản giả lập lớp 3A2, dùng cho test/demo hackathon — không phải học sinh thật |
-| Giáo viên | `giaovien01` | `123456` | Vào thẳng Góc Giáo Viên |
-
-> Khi đưa lên Internet thật: đổi mật khẩu các tài khoản mẫu, và đặt biến môi trường
-> `SESSION_SECRET` bằng một chuỗi bí mật dài trước khi chạy `npm start`.
-
-## 2. Cấu trúc thư mục
-
-```
-vuon-toan-lop-3/
-├─ public/                    # Giao diện (server phục vụ thư mục này)
-│  ├─ *.html                  # Mỗi trang 1 file, CHỈ chứa nội dung trang
-│  └─ assets/
-│     ├─ css/app.css          # CSS nền dùng chung (trước đây lặp trong 11 file)
-│     └─ js/
-│        ├─ tailwind.config.js  # Cấu hình Tailwind dùng chung 1 chỗ duy nhất
-│        ├─ core/  (api.js = gọi API, app.js = đăng nhập + nối link, game-score.js = lưu điểm game)
-│        ├─ components/ (navbar.js, sidebar.js=bản đồ link, footer.js dùng chung)
-│        └─ pages/  (logic riêng từng trang: login.js, exercise.js, exam.js,...)
-├─ public/lesson.html       # Trang làm bài chung cho bộ đề giáo viên tự tạo
-├─ server/
-│  ├─ index.js   # Điểm vào: API /api/* + phục vụ giao diện
-│  ├─ db.js      # Tạo bảng + nạp dữ liệu mẫu vào SQLite
-│  ├─ auth.js    # Cookie đăng nhập httpOnly, băm mật khẩu bcrypt
-│  └─ api.js     # Toàn bộ API (đăng nhập, bài học, nộp bài, giáo viên...)
-├─ data/
-│  ├─ seed.json      # DỮ LIỆU GỐC: tài khoản mẫu, bài học, câu hỏi
-│  └─ vuon-toan.db   # CSDL SQLite (tự sinh khi chạy; sao lưu = chép file này)
-├─ tools/build-from-original.py  # Dựng lại giao diện từ bản gốc khi cần
-├─ original-backup/  # NGUYÊN BẢN code cũ trước khi sửa (để đối chiếu/khôi phục)
-└─ HUONG-DAN-THEM-BAI.md  # Cách thêm bài học/câu hỏi mới
-```
-
-## 3. API chính
-
-| Method | Đường dẫn | Mô tả |
-|---|---|---|
-| POST | `/api/auth/login` · `/api/auth/logout` | Đăng nhập (cookie httpOnly) / đăng xuất |
-| GET | `/api/auth/me` | Thông tin người đang đăng nhập |
-| GET | `/api/lessons`, `/api/me/progress` | Bài học kèm tiến độ, khóa/mở theo thứ tự |
-| GET | `/api/question-sets/:id/questions` | Câu hỏi — **không kèm đáp án** |
-| POST | `/api/submissions` | Nộp bài; server chấm, lưu điểm, cộng sao theo tiến bộ |
-| GET | `/api/leaderboard` | Bảng xếp hạng tính từ sao thật trong DB |
-| GET/POST | `/api/teacher/students` | Giáo viên xem / cấp tài khoản học sinh |
-| POST | `/api/teacher/students/:id/reset-password` | Giáo viên đặt lại mật khẩu |
-
-## 4. Đã làm ở Đợt 1 (cốt lõi)
-
-- Tách cấu hình Tailwind + CSS + JS dùng chung (trước: sao chép vào cả 11 file HTML);
-  sửa tên file sai chính tả (`excersise→exercise`, `leadboard→leaderboard`, `schudule→schedule`).
-- Nối lại toàn bộ link menu từng là `href="#"` sang trang thật.
-- Backend Node.js + Express + SQLite; mật khẩu băm bcrypt; phân quyền học sinh/giáo viên.
-- Trang chủ render bài học từ API; luyện tập & kiểm tra (20 câu, đếm giờ, tự nộp khi hết giờ)
-  chấm điểm trên server và lưu tiến độ — tải lại trang không mất điểm.
-- Góc Giáo Viên: xem danh sách lớp với điểm trung bình thật, **cấp tài khoản + đặt lại mật khẩu** cho học sinh.
-
-## 5. Đợt 2 (đã hoàn thành)
-
-- **4 mini-game chơi thật & lưu điểm**: Bắn Bóng (10 vòng phép nhân), Đua Xe (chọn cổng đáp án),
-  Lật Thẻ Trí Nhớ (ghép cặp phép tính–kết quả), Câu Cá (10 vòng phép chia). Điểm gửi lên server,
-  sao chỉ cộng theo phần vượt kỷ lục cũ của từng em.
-- **Bảng xếp hạng render 100% từ dữ liệu thật** (`/api/leaderboard`): hạng, lượt làm bài, điểm TB, tổng sao.
-- **Trang làm bài chung `lesson.html`**: mọi bộ đề giáo viên tạo đều làm được tại đây
-  (`lesson.html?lesson=bai-16&set=...`), hỗ trợ trắc nghiệm / điền số / điền dấu / tô màu.
-- **Quản trị trên web (Góc Giáo Viên)**: thêm/sửa/xóa bài học, tạo bộ đề, thêm/sửa/xóa câu hỏi,
-  xuất báo cáo lớp ra CSV mở bằng Excel. Học sinh không vào được khu vực này.
-
-## 6. Đợt 3 (đã hoàn thành)
-
-- **Đăng nhập dự phòng 2 lớp**: cookie httpOnly + Bearer token trong trình duyệt
-  (tự động dùng khi cookie bị chặn, ví dụ xem qua khung iframe/xem trước).
-- **Thống kê lớp thật** (`/api/teacher/analytics`): 4 thẻ KPI đầu trang Góc Giáo Viên đã là số thật,
-  thêm biểu đồ lượt làm bài 7 ngày, top 3 dạng bài hay sai nhất, tiến độ từng bài học.
-  Hai khối biểu đồ/chẩn đoán mẫu cũ được ẩn để tránh nhầm số liệu.
-- **CSS Tailwind tĩnh** (`assets/css/tailwind.build.css`, chạy `npm run build:css` để gói lại):
-  phòng máy mất Internet giao diện vẫn giữ nguyên; CDN chỉ còn là lớp dự phòng.
-- **Sẵn sàng deploy**: endpoint `/api/health`, hỗ trợ `DB_PATH` cho ổ đĩa bền,
-  `Dockerfile` + `DEPLOY.md` (VPS/Render/Railway, việc cần làm với `SESSION_SECRET` và mật khẩu mẫu).
-
-## 7. Nếu muốn làm tiếp
-
-- Nhúng font/icon tại chỗ để offline 100% cả chữ và biểu tượng.
-- Thực hiện deploy thật (cần tài khoản hosting/tên miền của trường).
-- Thêm biểu đồ theo tuần/tháng và xuất phiếu bồi dưỡng PDF theo dạng bài hay sai.
-
-## 8. Track B — Ước lượng trước khi tính đúng
-
-Tính năng V1 có một bộ 12 câu: 6 phép nhân, 6 phép chia hết. Trong **Luyện Tập & Kiểm Tra**, chọn **Vào bài ước lượng**. Bộ gắn với `bai-10`, giữ điều kiện hoàn thành bài trước của starter. Phiếu cũ vẫn nằm trên cùng trang Luyện tập.
-
-Mỗi câu gồm: nhập ước lượng → xác nhận khóa → nhập kết quả tính chính xác → lưu để sang câu tiếp theo. Sau câu 12, xem lại và sửa phần tính chính xác nếu cần, rồi nộp cả bộ. Chỉ lần nộp hợp lệ mới trả điểm, đáp án và cập nhật sao. Refresh khôi phục phần đã lưu; phần đang gõ chưa lưu có thể mất. **Làm lượt mới** tạo lượt khác, không xóa lượt cũ.
-
-Điểm ước lượng là 10/7/3/0 với các biên trên 10%/20%/30% được tính vào mức tương ứng. Ước lượng và tính chính xác mỗi phần chiếm 50%. Xem [REQUIREMENTS.md](REQUIREMENTS.md) và [DECISIONS.md](DECISIONS.md) để đối chiếu quy tắc.
-
-### Chạy và kiểm thử
-
-Môi trường đã kiểm chứng: Node.js 22.14.0. Cài dependency theo lockfile:
-
-```sh
 npm ci
-npm test
-npx playwright install chromium
-npm run test:ui
 npm start
 ```
 
-`npm test` chạy unit/API/migration bằng `node:test`. `npm run test:ui` dùng Chromium/Playwright để kiểm tra bàn phím, lưu/khôi phục, mất kết nối và hồi quy giao diện. Hai lệnh test tự tạo SQLite tạm, không dùng DB của nhóm. Có thể đặt `UI_ARTIFACT_DIR` để lưu ảnh kiểm tra giao diện. CI trên PR chạy cả hai bộ; xem [.github/workflows/test.yml](.github/workflows/test.yml).
+Mở [localhost:3000](http://localhost:3000) và đăng nhập bằng một tài khoản mẫu. Lần đầu khởi động, máy chủ tự tạo tệp SQLite `data/vuon-toan.db` và nạp dữ liệu.
 
-### Nạp dữ liệu trên DB mới và DB cũ
+| Vai trò | Tên đăng nhập | Mật khẩu | Có thể làm gì? |
+|---|---|---|---|
+| Học sinh lớp 3A2 | `hocsinh01` đến `hocsinh99` | `123456` | Học bài, luyện tập, làm bài kiểm tra, chơi trò chơi và xem bảng xếp hạng |
+| Giáo viên | `giaovien01` | `123456` | Quản lý tài khoản, bài học và bộ đề, theo dõi tiến độ lớp và xuất báo cáo CSV |
 
-- Nguồn câu hỏi duy nhất: [data/estimation-fixtures.json](data/estimation-fixtures.json). Không thêm lại 12 câu vào `seed.json`.
-- Khi khởi động, `server/db.js` gọi bộ nạp mới sau seed starter. Bộ nạp tạo `estimation_runs`, thêm bộ/câu còn thiếu và kiểm tra các dòng hiện hữu trong một transaction. Tài khoản, lịch sử và câu cũ được giữ nguyên.
-- Chạy lại không tạo trùng. SQLite khác fixture, snapshot đã phát hành khác fixture, thiếu bài học hoặc schema không phù hợp sẽ làm khởi động dừng với thông báo lỗi. Kiểm tra ID/trường được báo, đối chiếu dữ liệu và bản sao lưu hợp lệ; không reset DB hoặc tự ghi đè để bỏ qua lỗi. Đổi nội dung đã phát hành cần ID/version mới và migration được review.
-- API đọc đề/tạo lượt mới cũng phát hiện dữ liệu bị sửa sau khởi động. Lượt đang làm tiếp tục dùng snapshot đã lưu. Khi gặp lỗi này, học sinh báo giáo viên kiểm tra dữ liệu.
+**Trò chơi.** Học sinh có thể luyện nhân và chia qua Bắn Bóng, Đua Xe, Lật Thẻ Trí Nhớ và Câu Cá. Máy chủ lưu điểm và chỉ cộng sao cho phần vượt kỷ lục cũ của từng trò.
 
-Phần mới nằm trong `server/estimation-*.js`, player/entry và CSS `estimation.*` phía giao diện. Các file starter chỉ thêm điểm nối; auth, route quản trị, seed cũ, deployment và nhánh chấm bốn type cũ giữ nguyên. Kết quả thực tế và giới hạn kiểm thử nằm trong [TEST_REPORT.md](TEST_REPORT.md).
-#   v u o n t o a n  
- 
+> [!IMPORTANT]
+> Các tài khoản trên chỉ dùng để thử nghiệm. Trước khi đưa ứng dụng lên Internet, hãy đổi mật khẩu mẫu và đặt `SESSION_SECRET` thành một chuỗi bí mật dài. Xem [hướng dẫn triển khai](DEPLOY.md).
+
+## Bài tập ước lượng
+
+Đăng nhập bằng tài khoản học sinh, mở **Luyện Tập & Kiểm Tra** → **Vào bài ước lượng** → **Bắt đầu lượt mới**. Phiếu gồm **6 phép nhân và 6 phép chia hết**. Mỗi câu dùng một số có nhiều chữ số nhân hoặc chia cho một số có một chữ số.
+
+**Chưa thấy nút vào bài?** Phiếu thuộc Bài 10. Với dữ liệu mẫu, học sinh cần hoàn thành Bài 9 để mở khóa. Các phiếu luyện tập cũ vẫn có trên cùng trang.
+
+| Bước | Thao tác | Điều cần nhớ |
+|---|---|---|
+| 1. Ước lượng | Nhập số gần đúng rồi chọn **Xác nhận ước lượng**. | Máy chủ khóa giá trị này trước khi mở ô tính chính xác. |
+| 2. Tính chính xác | Nhập kết quả rồi chọn **Câu tiếp theo**. | Máy chủ lưu kết quả. Ở câu 12, chọn **Lưu và xem lại**. |
+| 3. Xem lại | Chọn câu cần sửa, nhập lại kết quả và chọn **Lưu thay đổi**. | Chỉ sửa được phần tính chính xác. Ước lượng vẫn giữ nguyên. |
+| 4. Nộp bài | Chọn **Nộp bài** khi đã lưu đủ 12 câu. | Lúc này máy chủ mới trả đáp án, điểm và hai nhận xét cho từng câu. |
+
+Khi tải lại trang, ứng dụng mở bước đầu tiên chưa hoàn thành, màn hình xem lại hoặc kết quả đã nộp. **Nội dung đang gõ nhưng chưa lưu có thể mất.** Chọn **Làm lượt mới** để thử cách ước lượng khác mà vẫn giữ lịch sử lượt cũ.
+
+## Cách tính điểm
+
+Mỗi câu có tối đa **10 điểm**. Phần ước lượng và phần tính chính xác có trọng số bằng nhau. Để tính sai số tương đối, lấy độ chênh lệch giữa ước lượng và đáp án đúng chia cho đáp án đúng, rồi nhân với 100%.
+
+| Sai số tương đối | Điểm ước lượng | Nhận xét |
+|---|---:|---|
+| Từ 0% đến 10% | 10 | Ước lượng tốt |
+| Trên 10% đến 20% | 7 | Ước lượng khá gần |
+| Trên 20% đến 30% | 3 | Ước lượng còn lệch |
+| Trên 30% | 0 | Ước lượng chưa hợp lý |
+
+Phần tính chính xác được **10 điểm nếu đúng** và **0 điểm nếu sai**. Điểm của câu là trung bình cộng của hai phần.
+
+> **Ví dụ với 39 × 6 = 234**
+>
+> - Nếu ước lượng **240**, em lệch 6 đơn vị, tương đương khoảng **2,56%**. Em được 10 điểm ước lượng. Nếu tính đúng **234**, em được **10/10** cho câu này.
+> - Nếu ước lượng **200** rồi vẫn tính đúng **234**, sai số khoảng **14,53%**. Điểm của câu là **(7 + 10) / 2 = 8,5/10**.
+
+Máy chủ quy đổi tổng điểm của 12 câu sang phần trăm và làm tròn đến số nguyên gần nhất. Từ **50%**, bài học được ghi nhận hoàn thành. Học sinh chỉ nhận thêm sao khi vượt điểm cao nhất trước đó của bài học. Gửi lại cùng một bài đã nộp không cộng sao lần nữa.
+
+## Kiểm thử
+
+Sau khi chạy `npm ci`, dùng các lệnh sau trong thư mục gốc. Hai bộ kiểm thử tự tạo cơ sở dữ liệu SQLite tạm và tự khởi động máy chủ khi cần.
+
+```bash
+npm test
+npx playwright install chromium
+npm run test:ui
+```
+
+| Lệnh | Phạm vi | Kết quả ghi nhận trong [báo cáo V1](TEST_REPORT.md) |
+|---|---|---:|
+| `npm test` | Quy tắc chấm điểm, dữ liệu đầu vào, API, lưu lượt làm và nâng cấp SQLite | 16/16 nhóm đạt |
+| `npm run test:ui` | Thao tác bàn phím, xem lại, tải lại, lỗi mạng và các phiếu cũ | 3/3 nhóm đạt |
+
+Có thể đặt `UI_ARTIFACT_DIR` để lưu ảnh kiểm thử giao diện. [GitHub Actions](.github/workflows/test.yml) chạy cả hai bộ khi có pull request hoặc khi đẩy thay đổi lên `main`.
+
+## Mã nguồn và dữ liệu
+
+Giao diện dùng HTML, JavaScript và Tailwind CSS. Máy chủ Node.js dùng Express để phục vụ giao diện và API, chấm bài và lưu tiến độ vào SQLite.
+
+| Muốn tìm hiểu | Bắt đầu từ |
+|---|---|
+| Khởi động ứng dụng và nạp dữ liệu | [server/index.js](server/index.js) · [server/db.js](server/db.js) |
+| Đăng nhập, bài học, trò chơi và quản lý lớp | [server/auth.js](server/auth.js) · [server/api.js](server/api.js) |
+| Mở phiếu và làm bài ước lượng | [estimation-entry.js](public/assets/js/pages/estimation-entry.js) · [estimation-player.js](public/assets/js/pages/estimation-player.js) · [estimation.css](public/assets/css/estimation.css) |
+| Kiểm tra bộ câu hỏi và tính điểm | [estimation-data.js](server/estimation-data.js) · [estimation-scoring.js](server/estimation-scoring.js) |
+| Khóa ước lượng, lưu kết quả và nộp bài | [estimation-api.js](server/estimation-api.js) · [estimation-service.js](server/estimation-service.js) |
+| Các tình huống kiểm thử | [tests/](tests/) |
+
+<details>
+<summary><strong>Tra cứu API chính</strong></summary>
+
+Các đường dẫn dưới đây đã bao gồm tiền tố `/api`. Bộ bài ước lượng có mã `phieu-uoc-luong-v1`.
+
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| GET | `/api/health` | Kiểm tra máy chủ |
+| POST | `/api/auth/login`, `/api/auth/logout` | Đăng nhập hoặc đăng xuất |
+| GET | `/api/auth/me` | Xem tài khoản đang đăng nhập |
+| GET | `/api/lessons`, `/api/me/progress` | Xem bài học, trạng thái mở khóa và tiến độ |
+| GET | `/api/question-sets/:setId/questions` | Lấy câu hỏi, không kèm đáp án |
+| POST | `/api/estimation-runs` | Tạo lượt làm mới |
+| GET | `/api/estimation-runs/:runId` | Khôi phục lượt làm |
+| POST | `/api/estimation-runs/:runId/estimates/:questionId` | Xác nhận và khóa ước lượng |
+| PUT | `/api/estimation-runs/:runId/answers/:questionId` | Lưu hoặc sửa kết quả tính trước khi nộp |
+| POST | `/api/submissions` | Nộp bài và nhận kết quả |
+| GET | `/api/leaderboard` | Xem bảng xếp hạng |
+| GET, POST | `/api/teacher/students` | Xem danh sách hoặc tạo tài khoản học sinh |
+| POST | `/api/teacher/students/:id/reset-password` | Đặt lại mật khẩu học sinh |
+| GET | `/api/teacher/analytics` | Xem thống kê lớp |
+
+</details>
+
+<details>
+<summary><strong>Nạp dữ liệu và xử lý lỗi khi nâng cấp SQLite</strong></summary>
+
+- **Dữ liệu ban đầu.** [seed.json](data/seed.json) chứa tài khoản, bài học và bộ đề mẫu. Riêng 12 câu ước lượng lấy từ [estimation-fixtures.json](data/estimation-fixtures.json). Không chép thêm các câu này vào `seed.json`.
+- **Cơ sở dữ liệu đã có.** Khi khởi động, máy chủ tạo bảng `estimation_runs` nếu cần, bổ sung câu còn thiếu và đối chiếu dữ liệu trong cùng một giao dịch. Chạy lại không tạo bản ghi trùng. Tài khoản, câu hỏi và lịch sử cũ được giữ lại.
+- **Dữ liệu không khớp.** Nếu thiếu bài học, cấu trúc bảng không phù hợp hoặc nội dung khác phiên bản đã phát hành, máy chủ dừng khởi động. Hãy kiểm tra mã câu, trường dữ liệu được báo và bản sao lưu. Không xóa hoặc ghi đè cơ sở dữ liệu để bỏ qua lỗi.
+- **Lượt đang làm.** Mỗi lượt giữ một bản sao bộ câu hỏi tại thời điểm bắt đầu. Nếu dữ liệu bị sửa sau khi máy chủ khởi động, hệ thống kiểm tra lại khi đọc đề hoặc tạo lượt mới. Muốn thay đổi bộ đã phát hành, hãy dùng mã hoặc phiên bản mới và rà soát quy trình chuyển đổi dữ liệu.
+
+Có thể đặt `DB_PATH` để chọn vị trí lưu SQLite và `PORT` để đổi cổng mặc định. Khi thay đổi giao diện, chạy `npm run build:css` để tạo lại CSS tĩnh.
+
+</details>
+
+## Tài liệu
+
+| Chủ đề | Tài liệu liên quan |
+|---|---|
+| Phạm vi Track B | [Yêu cầu và tiêu chí nghiệm thu](REQUIREMENTS.md) · [Quyết định thiết kế](DECISIONS.md) |
+| Kiến trúc | [Kiến trúc bản gốc](docs/architecture-reference.md) · [Giải thích mã nguồn](GIAI-THICH-SOURCE-CODE.md) |
+| Kiểm chứng | [Kế hoạch kiểm thử](TEST_PLAN.md) · [Kết quả và giới hạn kiểm thử](TEST_REPORT.md) |
+| Vận hành | [Thêm bài học và câu hỏi](HUONG-DAN-THEM-BAI.md) · [Triển khai](DEPLOY.md) |
+| Quá trình thực hiện | [Khai báo sử dụng AI](AI_USE.md) |

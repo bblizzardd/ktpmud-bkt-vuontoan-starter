@@ -1,9 +1,9 @@
 # Khai báo sử dụng AI
 
 **Dự án:** Vườn Toán Lớp 3 — Track B, Nhóm 01.  
-**Cập nhật:** 17/11/2026.
+**Cập nhật:** 23/12/2026.
 
-**Giai đoạn:** Thiết kế, triển khai và kiểm thử; nhật ký từng giai đoạn bên dưới.
+**Giai đoạn:** Thiết kế, triển khai, kiểm thử và biên tập tài liệu.
 
 ## Giai đoạn thiết kế — 11/11/2026
 
@@ -32,3 +32,7 @@ Bảng phía trên giữ lại lịch sử giai đoạn thiết kế. Lượt n�
 | Kiểm chứng | `npm ci` và `npm test` trên bản sao sạch của working tree, 16 nhóm test backend đạt; `npm run test:ui` trên Chromium kiểm tra luồng 12 câu, lỗi mạng, mất response, xem lại/sửa, refresh và bài cũ. Đối chiếu source trước/sau sau khi bỏ các điểm nối mới; runtime dependency và phần cũ được giữ nguyên. Chi tiết và phần chưa chạy tại [TEST_REPORT.md](TEST_REPORT.md). |
 | Quyết định của nhóm | Triển khai theo rubric, luồng và kiến trúc đã chốt. Người dùng cho phép thêm điểm nối, không thay logic cũ. AI bổ sung kiểm tra snapshot để chặn thay nội dung cùng version khi DB thiếu dòng; thêm Playwright để tái lập kiểm tra giao diện. Không sửa lỗi Tailwind offline có sẵn ngoài phạm vi. Kết quả code vẫn chờ BE/FE/BA review, không coi test tự động là phê duyệt của thành viên. |
 | Người chịu trách nhiệm | BE, FE, BA theo phân công đã ghi. Chưa ghi nhận review/chấp thuận cuối cho phần triển khai trong lượt này; nhóm bổ sung mã người review, commit và bằng chứng CI khi thực hiện. |
+
+## Biên tập README — 23/12/2026
+
+OpenAI Codex hỗ trợ sắp xếp lại [README](README.md), viết hướng dẫn chạy và làm bài, bổ sung ví dụ tính điểm và liên kết tra cứu. Codex đã đối chiếu hướng dẫn với dữ liệu mẫu và mã nguồn, kiểm tra liên kết nội bộ, bảng Markdown và chạy hàm chấm điểm cho hai ví dụ. Số liệu kiểm thử trong README lấy từ [báo cáo V1](TEST_REPORT.md). Lượt biên tập này không thay đổi mã ứng dụng.
